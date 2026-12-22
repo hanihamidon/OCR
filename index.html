@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroOCR V33 — Precision Document Intelligence</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #eef3f9;
+      --glass-surface: rgba(255, 255, 255, 0.62);
+      --glass-elevated: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-edge: rgba(148, 163, 184, 0.28);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --verified: #059669;
+      --verified-bg: rgba(5, 150, 105, 0.11);
+      --review: #d97706;
+      --review-bg: rgba(217, 119, 6, 0.13);
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.11);
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-glass: 0 20px 50px -20px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --shadow-soft: 0 8px 24px -10px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-primary);
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 600px at 8% 5%, rgba(186, 230, 253, 0.85), transparent 60%),
+        radial-gradient(800px 560px at 92% 10%, rgba(221, 214, 254, 0.72), transparent 58%),
+        radial-gradient(700px 500px at 50% 95%, rgba(204, 251, 241, 0.65), transparent 60%),
+        linear-gradient(135deg, #f8fafc 0%, #eef2f7 48%, #f1f5f9 100%);
+      background-attachment: fixed;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px 24px 40px;
+    }
+
+    /* Glass Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 22px;
+      margin-bottom: 20px;
+      background: var(--glass-elevated);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-soft);
+      border-radius: var(--radius-lg);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 8px 18px -6px rgba(14, 165, 233, 0.6);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .version-pill {
+      font-size: 0.68rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--verified);
+      background: var(--verified-bg);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(5, 150, 105, 0.2);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--verified);
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-edge);
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: transform 0.2s var(--spring), background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #fff;
+      box-shadow: 0 6px 16px -8px rgba(15, 23, 42, 0.2);
+    }
+
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 8px 20px -8px rgba(37, 99, 235, 0.55);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: linear-gradient(135deg, #0369a1 0%, #1d4ed8 100%);
+      color: #fff;
+    }
+
+    .select-glass {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-edge);
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-primary);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .select-glass:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+    }
+
+    /* Glass Panels */
+    .glass-card {
+      background: var(--glass-surface);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-glass);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+    }
+
+    /* Upload & Queue Bar */
+    .upload-grid {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .dropzone {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 22px;
+      border: 1.5px dashed rgba(2, 132, 199, 0.45);
+      border-radius: var(--radius-md);
+      background: rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: all 0.25s var(--spring);
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(224, 242, 254, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .dropzone input { display: none; }
+
+    .drop-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(99, 102, 241, 0.15));
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      margin-bottom: 10px;
+    }
+
+    .dropzone h2 {
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .dropzone p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .profile-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .meta-pill {
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--glass-edge);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Pipeline Progress */
+    .pipeline-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .stage {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.52);
+      border: 1px solid var(--glass-edge);
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s var(--spring);
+    }
+
+    .stage.active {
+      color: var(--accent);
+      background: rgba(224, 242, 254, 0.85);
+      border-color: rgba(2, 132, 199, 0.35);
+      box-shadow: 0 4px 12px -6px rgba(2, 132, 199, 0.35);
+    }
+
+    .stage.done {
+      color: var(--verified);
+      background: rgba(209, 250, 229, 0.6);
+      border-color: rgba(5, 150, 105, 0.25);
+    }
+
+    .stage-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* Main Workspace Bento Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.2fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Preview Canvas */
+    .preview-stage {
+      position: relative;
+      height: 520px;
+      border-radius: var(--radius-md);
+      background:
+        linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+        linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
+        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
+        rgba(241, 245, 249, 0.7);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      border: 1px solid var(--glass-edge);
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview-inner {
+      transform-origin: center center;
+      transition: transform 0.2s var(--spring);
+      max-width: 100%;
+      max-height: 100%;
+      display: grid;
+      place-items: center;
+    }
+
+    .preview-inner img {
+      max-width: 100%;
+      max-height: 490px;
+      border-radius: 6px;
+      box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.28);
+      display: block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 24px;
+      color: var(--text-muted);
+      font-size: 0.86rem;
+    }
+
+    /* Quality Metrics */
+    .quality-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .q-metric {
+      background: rgba(255, 255, 255, 0.65);
+      border: 1px solid var(--glass-edge);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .q-metric span {
+      display: block;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .q-metric strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86rem;
+      color: var(--text-primary);
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.52);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--glass-edge);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: #fff;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.12);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Review Banner */
+    .review-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--review-bg);
+      border: 1px solid rgba(217, 119, 6, 0.35);
+      color: #92400e;
+      font-size: 0.82rem;
+      margin-bottom: 14px;
+    }
+
+    .review-banner.visible { display: block; }
+
+    /* Field Cards */
+    .field-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field-card {
+      background: rgba(255, 255, 255, 0.74);
+      border: 1px solid var(--glass-edge);
+      border-radius: var(--radius-sm);
+      padding: 11px 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-card.review-required {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: rgba(255, 251, 235, 0.85);
+    }
+
+    .field-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field-name {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+    }
+
+    .badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .badge-verified { background: var(--verified-bg); color: var(--verified); }
+    .badge-high { background: var(--accent-soft); color: var(--accent); }
+    .badge-review { background: var(--review-bg); color: var(--review); }
+    .badge-null { background: rgba(100, 116, 139, 0.14); color: var(--text-muted); }
+
+    .field-input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .field-input {
+      width: 100%;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+    }
+
+    .field-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
+    }
+
+    .field-meta {
+      margin-top: 5px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Code / Raw Views */
+    .code-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      background: rgba(15, 23, 42, 0.94);
+      color: #e2e8f0;
+      padding: 16px;
+      border-radius: var(--radius-sm);
+      overflow: auto;
+      max-height: 460px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: all 0.25s var(--spring);
+      z-index: 100;
+    }
+
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 1080px) {
+      .upload-grid, .workspace { grid-template-columns: 1fr; }
+      .pipeline-bar { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell { padding: 12px; }
+      .pipeline-bar { grid-template-columns: repeat(2, 1fr); }
+      .quality-grid { grid-template-columns: repeat(2, 1fr); }
+      .preview-stage { height: 360px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+            <rect x="7" y="7" width="10" height="10" rx="2" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            NeuroOCR <span class="version-pill">V33</span>
+          </div>
+          <div class="brand-sub">Fail-Closed Document Intelligence &amp; Validation Engine</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="status-chip" id="engineStatus" title="API & validator status">
+          <span class="status-dot"></span>
+          <span>Engine Ready</span>
+        </div>
+        <button class="btn" id="btnLoadSampleNric" type="button" title="Test Malaysia NRIC & MRZ fail-closed validators">
+          Run Validator Test
+        </button>
+        <button class="btn" id="btnResetAll" type="button">Reset</button>
+      </div>
+    </header>
+
+    <!-- Upload & Profile Selector -->
+    <section class="upload-grid">
+      <div class="glass-card">
+        <label class="dropzone" id="dropzone" for="fileInput">
+          <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" />
+          <div class="drop-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="17 8 12 3 7 8" />
+              <line x1="12" y1="3" x2="12" y2="15" />
+            </svg>
+          </div>
+          <h2>Drop document image or PDF here</h2>
+          <p>Supports JPG, JPEG, PNG, WEBP, PDF &bull; Zero binary strings in JSON output</p>
+        </label>
+        <div class="meta-strip" id="fileMetaStrip" aria-live="polite">
+          <span class="meta-pill">No file loaded</span>
+        </div>
+      </div>
+
+      <div class="glass-card profile-box">
+        <div>
+          <label class="field-label" for="profileSelect">Document Profile</label>
+          <select id="profileSelect" class="select-glass" style="width: 100%;">
+            <option value="auto">Auto Detect</option>
+            <option value="malaysia_mykad">Malaysia MyKad (Front / Back)</option>
+            <option value="malaysia_mypr">Malaysia MyPR (PNL Aware)</option>
+            <option value="malaysia_passport">Malaysia Passport</option>
+            <option value="icao_td3">International Passport / ICAO TD3</option>
+            <option value="malaysia_driving_licence">Malaysia Driving Licence</option>
+            <option value="cidb_ppk">CIDB PPK</option>
+            <option value="cidb_spkk">CIDB SPKK</option>
+            <option value="cidb_stb">CIDB STB</option>
+            <option value="ssm_business_reg">SSM Business Registration</option>
+            <option value="ssm_renewal">SSM Renewal Certificate</option>
+            <option value="ssm_company_info">SSM Company Information</option>
+            <option value="invoice_receipt">Invoice / Receipt</option>
+            <option value="form_application">Form / Application</option>
+            <option value="certificate_licence">Certificate / Licence</option>
+            <option value="general_document">General Document</option>
+            <option value="letter_memo">Letter / Memo</option>
+            <option value="report_statement">Report / Statement</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="field-label" for="apiEndpoint">Backend OCR Endpoint (Optional)</label>
+          <input
+            id="apiEndpoint"
+            class="field-input"
+            type="text"
+            value="/api/ocr"
+            placeholder="/api/ocr"
+            title="Calls POST with multipart/form-data. Falls back to local validation if unavailable."
+          />
+        </div>
+
+        <button class="btn btn-primary" id="btnProcess" type="button" disabled>
+          Process Document
+        </button>
+      </div>
+    </section>
+
+    <!-- Multi-Stage Processing Indicator -->
+    <section class="pipeline-bar" aria-label="OCR Pipeline Stages">
+      <div class="stage" id="st-upload"><span class="stage-dot"></span>1. Validate File</div>
+      <div class="stage" id="st-prep"><span class="stage-dot"></span>2. Image Quality</div>
+      <div class="stage" id="st-classify"><span class="stage-dot"></span>3. Classify Profile</div>
+      <div class="stage" id="st-ocr"><span class="stage-dot"></span>4. OCR Passes</div>
+      <div class="stage" id="st-validate"><span class="stage-dot"></span>5. NRIC / MRZ Check</div>
+      <div class="stage" id="st-result"><span class="stage-dot"></span>6. Structured Output</div>
+    </section>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left: Document Preview -->
+      <section class="glass-card">
+        <div class="panel-header">
+          <h3 class="panel-title">Document Preview</h3>
+          <div class="toolbar">
+            <button class="btn" id="btnZoomOut" type="button" aria-label="Zoom out">-</button>
+            <span class="meta-pill" id="zoomLabel">100%</span>
+            <button class="btn" id="btnZoomIn" type="button" aria-label="Zoom in">+</button>
+            <button class="btn" id="btnRotate" type="button" aria-label="Rotate 90 degrees">Rotate</button>
+            <button class="btn" id="btnFit" type="button">Reset View</button>
+          </div>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="preview-inner" id="previewInner">
+            <div class="empty-state">
+              Upload an identity card, passport, CIDB, SSM, or business document to inspect quality metrics and extracted fields.
+            </div>
+          </div>
+        </div>
+
+        <div class="quality-grid" aria-label="Image quality indicators">
+          <div class="q-metric"><span>Blur Score</span><strong id="qBlur">—</strong></div>
+          <div class="q-metric"><span>Brightness</span><strong id="qBright">—</strong></div>
+          <div class="q-metric"><span>Contrast</span><strong id="qContrast">—</strong></div>
+          <div class="q-metric"><span>Resolution</span><strong id="qRes">—</strong></div>
+        </div>
+      </section>
+
+      <!-- Right: Structured Extraction -->
+      <section class="glass-card">
+        <div class="panel-header">
+          <div>
+            <h3 class="panel-title" id="resultTitle">Structured Extraction</h3>
+            <div class="brand-sub" id="resultSubtitle">Waiting for document input</div>
+          </div>
+          <div class="toolbar">
+            <button class="btn" id="btnCopyJson" type="button" disabled>Copy JSON</button>
+            <button class="btn" id="btnDownloadJson" type="button" disabled>JSON</button>
+            <button class="btn" id="btnDownloadCsv" type="button" disabled>CSV</button>
+          </div>
+        </div>
+
+        <div class="review-banner" id="reviewBanner" role="alert"></div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-tab="fields" type="button">Fields</button>
+          <button class="tab-btn" data-tab="json" type="button">Strict JSON</button>
+          <button class="tab-btn" data-tab="raw" type="button">Raw Text</button>
+          <button class="tab-btn" data-tab="validator" type="button">NRIC / MRZ Sandbox</button>
+        </div>
+
+        <div class="tab-pane active" id="tab-fields">
+          <div class="field-list" id="fieldList">
+            <div class="empty-state">
+              No extracted data yet. Unsupported or unreadable fields return <code>null</code> or <code>REVIEW_REQUIRED</code> — never fabricated.
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane" id="tab-json">
+          <pre class="code-box" id="jsonOutput">{}</pre>
+        </div>
+
+        <div class="tab-pane" id="tab-raw">
+          <pre class="code-box" id="rawOutput">No OCR transcription available.</pre>
+        </div>
+
+        <div class="tab-pane" id="tab-validator">
+          <p class="brand-sub" style="margin-bottom: 10px;">
+            Test the preserved V32.2 Malaysia NRIC fail-closed parser &amp; constrained OCR confusion recovery directly:
+          </p>
+          <label class="field-label" for="nricTestInput">Candidate NRIC Readings (comma-separated)</label>
+          <div class="field-input-row" style="margin-bottom: 10px;">
+            <input id="nricTestInput" class="field-input" type="text" value="95O723-1O-5234, 950723-10-5234" />
+            <button class="btn btn-primary" id="btnRunNricTest" type="button">Validate</button>
+          </div>
+          <pre class="code-box" id="nricTestOutput">// Click Validate to test constrained OCR recovery & conflict detection.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ============================================================
+      // 1. V32.2 PRESERVED MALAYSIA NRIC VALIDATION & FAIL-CLOSED ENGINE
+      // ============================================================
+      const NRIC_CHAR_MAP = {
+        O: '0', Q: '0', D: '0',
+        I: '1', L: '1', '|': '1', '!': '1',
+        Z: '2',
+        S: '5',
+        G: '6',
+        T: '7',
+        B: '8'
+      };
+
+      function isValidYYMMDD(six) {
+        if (!/^\d{6}$/.test(six)) return false;
+        const yy = parseInt(six.slice(0, 2), 10);
+        const mm = parseInt(six.slice(2, 4), 10);
+        const dd = parseInt(six.slice(4, 6), 10);
+        if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return false;
+        const fullYear = yy <= 26 ? 2000 + yy : 1900 + yy;
+        const d = new Date(fullYear, mm - 1, dd);
+        return d.getFullYear() === fullYear && d.getMonth() === mm - 1 && d.getDate() === dd;
+      }
+
+      function normalizeNricToken(raw) {
+        if (!raw || typeof raw !== 'string') return { valid: false, value: null, repaired: false };
+        const cleaned = raw.trim().toUpperCase().replace(/\s+/g, '');
+        const hyphenShape = /^[A-Z0-9|!]{6}-[A-Z0-9|!]{2}-[A-Z0-9|!]{4}$/;
+        const plainShape = /^[A-Z0-9|!]{12}$/;
+        if (!hyphenShape.test(cleaned) && !plainShape.test(cleaned)) {
+          return { valid: false, value: null, repaired: false, reason: 'Invalid token shape' };
+        }
+
+        const compact = cleaned.replace(/-/g, '');
+        let digits = '';
+        let repaired = false;
+        for (const ch of compact) {
+          if (/\d/.test(ch)) {
+            digits += ch;
+          } else if (NRIC_CHAR_MAP[ch]) {
+            digits += NRIC_CHAR_MAP[ch];
+            repaired = true;
+          } else {
+            return { valid: false, value: null, repaired: false, reason: `Unsupported char: ${ch}` };
+          }
+        }
+
+        if (digits.length !== 12) return { valid: false, value:
