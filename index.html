@@ -7,12 +7,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Real client-side OCR fallback (Tesseract.js) so uploads work with no backend server -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
       --bg-canvas: #eef3f9;
-      --glass-surface: rgba(255, 255, 255, 0.62);
-      --glass-elevated: rgba(255, 255, 255, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-surface: rgba(255, 255, 255, 0.65);
+      --glass-elevated: rgba(255, 255, 255, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.9);
       --glass-edge: rgba(148, 163, 184, 0.28);
       --text-primary: #0f172a;
       --text-secondary: #475569;
@@ -24,7 +26,6 @@
       --review: #d97706;
       --review-bg: rgba(217, 119, 6, 0.13);
       --danger: #dc2626;
-      --danger-bg: rgba(220, 38, 38, 0.11);
       --radius-lg: 22px;
       --radius-md: 14px;
       --radius-sm: 10px;
@@ -55,7 +56,6 @@
       padding: 20px 24px 40px;
     }
 
-    /* Glass Header */
     .topbar {
       display: flex;
       align-items: center;
@@ -72,11 +72,7 @@
       flex-wrap: wrap;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
+    .brand { display: flex; align-items: center; gap: 12px; }
 
     .brand-mark {
       width: 40px;
@@ -105,20 +101,11 @@
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
-      letter-spacing: 0.02em;
     }
 
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
+    .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
 
-    .topbar-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .status-chip {
       display: inline-flex;
@@ -141,7 +128,6 @@
       box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
     }
 
-    /* Buttons & Inputs */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -153,7 +139,7 @@
       padding: 8px 14px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--glass-edge);
-      background: rgba(255, 255, 255, 0.8);
+      background: rgba(255, 255, 255, 0.85);
       color: var(--text-primary);
       cursor: pointer;
       transition: transform 0.2s var(--spring), background 0.2s ease, box-shadow 0.2s ease;
@@ -187,18 +173,12 @@
       padding: 8px 12px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--glass-edge);
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       color: var(--text-primary);
       outline: none;
       cursor: pointer;
     }
 
-    .select-glass:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
-    }
-
-    /* Glass Panels */
     .glass-card {
       background: var(--glass-surface);
       backdrop-filter: blur(22px) saturate(160%);
@@ -209,7 +189,6 @@
       padding: 20px;
     }
 
-    /* Upload & Queue Bar */
     .upload-grid {
       display: grid;
       grid-template-columns: 1.6fr 1fr;
@@ -227,18 +206,17 @@
       padding: 28px 22px;
       border: 1.5px dashed rgba(2, 132, 199, 0.45);
       border-radius: var(--radius-md);
-      background: rgba(255, 255, 255, 0.45);
+      background: rgba(255, 255, 255, 0.48);
       cursor: pointer;
       transition: all 0.25s var(--spring);
+      user-select: none;
     }
 
     .dropzone:hover, .dropzone.dragover {
       border-color: var(--accent);
-      background: rgba(224, 242, 254, 0.55);
+      background: rgba(224, 242, 254, 0.6);
       transform: translateY(-1px);
     }
-
-    .dropzone input { display: none; }
 
     .drop-icon {
       width: 48px;
@@ -249,17 +227,17 @@
       display: grid;
       place-items: center;
       margin-bottom: 10px;
+      pointer-events: none;
     }
 
-    .dropzone h2 {
-      font-size: 0.98rem;
-      font-weight: 600;
-      margin-bottom: 4px;
-    }
+    .dropzone h2 { font-size: 0.98rem; font-weight: 600; margin-bottom: 4px; pointer-events: none; }
+    .dropzone p { font-size: 0.8rem; color: var(--text-muted); pointer-events: none; }
 
-    .dropzone p {
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    .upload-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: center;
     }
 
     .profile-box {
@@ -270,7 +248,7 @@
     }
 
     .field-label {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.05em;
@@ -283,20 +261,19 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 4px;
+      margin-top: 10px;
     }
 
     .meta-pill {
       font-size: 0.74rem;
       color: var(--text-secondary);
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.76);
       border: 1px solid var(--glass-edge);
       padding: 4px 10px;
       border-radius: 999px;
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Pipeline Progress */
     .pipeline-bar {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
@@ -307,7 +284,7 @@
     .stage {
       padding: 10px 12px;
       border-radius: var(--radius-sm);
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.55);
       border: 1px solid var(--glass-edge);
       font-size: 0.76rem;
       font-weight: 500;
@@ -315,31 +292,23 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.3s var(--spring);
+      transition: all 0.25s var(--spring);
     }
 
     .stage.active {
       color: var(--accent);
-      background: rgba(224, 242, 254, 0.85);
-      border-color: rgba(2, 132, 199, 0.35);
-      box-shadow: 0 4px 12px -6px rgba(2, 132, 199, 0.35);
+      background: rgba(224, 242, 254, 0.88);
+      border-color: rgba(2, 132, 199, 0.4);
     }
 
     .stage.done {
       color: var(--verified);
-      background: rgba(209, 250, 229, 0.6);
-      border-color: rgba(5, 150, 105, 0.25);
+      background: rgba(209, 250, 229, 0.65);
+      border-color: rgba(5, 150, 105, 0.28);
     }
 
-    .stage-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: currentColor;
-      flex-shrink: 0;
-    }
+    .stage-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
 
-    /* Main Workspace Bento Grid */
     .workspace {
       display: grid;
       grid-template-columns: minmax(340px, 1fr) minmax(420px, 1.2fr);
@@ -356,32 +325,14 @@
       flex-wrap: wrap;
     }
 
-    .panel-title {
-      font-size: 0.94rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
+    .panel-title { font-size: 0.94rem; font-weight: 700; }
+    .toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 
-    .toolbar {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    /* Preview Canvas */
     .preview-stage {
       position: relative;
       height: 520px;
       border-radius: var(--radius-md);
-      background:
-        linear-gradient(45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(148, 163, 184, 0.08) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(148, 163, 184, 0.08) 75%),
-        rgba(241, 245, 249, 0.7);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background: rgba(241, 245, 249, 0.75);
       border: 1px solid var(--glass-edge);
       overflow: hidden;
       display: grid;
@@ -405,14 +356,8 @@
       display: block;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 36px 24px;
-      color: var(--text-muted);
-      font-size: 0.86rem;
-    }
+    .empty-state { text-align: center; padding: 36px 24px; color: var(--text-muted); font-size: 0.86rem; }
 
-    /* Quality Metrics */
     .quality-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -421,31 +366,19 @@
     }
 
     .q-metric {
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.7);
       border: 1px solid var(--glass-edge);
       border-radius: var(--radius-sm);
       padding: 8px 10px;
     }
 
-    .q-metric span {
-      display: block;
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
+    .q-metric span { display: block; font-size: 0.68rem; color: var(--text-muted); text-transform: uppercase; }
+    .q-metric strong { font-family: 'JetBrains Mono', monospace; font-size: 0.86rem; }
 
-    .q-metric strong {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.86rem;
-      color: var(--text-primary);
-    }
-
-    /* Tabs */
     .tabs {
       display: flex;
       gap: 6px;
-      background: rgba(255, 255, 255, 0.52);
+      background: rgba(255, 255, 255, 0.55);
       padding: 4px;
       border-radius: var(--radius-sm);
       border: 1px solid var(--glass-edge);
@@ -463,7 +396,6 @@
       background: transparent;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .tab-btn.active {
@@ -475,7 +407,6 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Review Banner */
     .review-banner {
       display: none;
       padding: 12px 14px;
@@ -489,23 +420,18 @@
 
     .review-banner.visible { display: block; }
 
-    /* Field Cards */
-    .field-list {
-      display: grid;
-      gap: 10px;
-    }
+    .field-list { display: grid; gap: 10px; }
 
     .field-card {
-      background: rgba(255, 255, 255, 0.74);
+      background: rgba(255, 255, 255, 0.78);
       border: 1px solid var(--glass-edge);
       border-radius: var(--radius-sm);
       padding: 11px 14px;
-      transition: border-color 0.2s ease;
     }
 
     .field-card.review-required {
       border-color: rgba(217, 119, 6, 0.55);
-      background: rgba(255, 251, 235, 0.85);
+      background: rgba(255, 251, 235, 0.88);
     }
 
     .field-top {
@@ -516,48 +442,25 @@
       margin-bottom: 6px;
     }
 
-    .field-name {
-      font-size: 0.74rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-    }
+    .field-name { font-size: 0.74rem; font-weight: 600; text-transform: uppercase; color: var(--text-secondary); }
 
-    .badge {
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-      letter-spacing: 0.02em;
-    }
-
+    .badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
     .badge-verified { background: var(--verified-bg); color: var(--verified); }
     .badge-high { background: var(--accent-soft); color: var(--accent); }
     .badge-review { background: var(--review-bg); color: var(--review); }
     .badge-null { background: rgba(100, 116, 139, 0.14); color: var(--text-muted); }
 
-    .field-input-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .field-input-row { display: flex; align-items: center; gap: 8px; }
 
     .field-input {
       width: 100%;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.84rem;
-      padding: 6px 10px;
+      padding: 7px 10px;
       border-radius: 8px;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       color: var(--text-primary);
-    }
-
-    .field-input:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.12);
     }
 
     .field-meta {
@@ -570,7 +473,6 @@
       flex-wrap: wrap;
     }
 
-    /* Code / Raw Views */
     .code-box {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.78rem;
@@ -595,7 +497,6 @@
       border-radius: 10px;
       font-size: 0.82rem;
       font-weight: 500;
-      box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.4);
       opacity: 0;
       transform: translateY(12px);
       pointer-events: none;
@@ -633,21 +534,17 @@
           </svg>
         </div>
         <div>
-          <div class="brand-title">
-            NeuroOCR <span class="version-pill">V33</span>
-          </div>
-          <div class="brand-sub">Fail-Closed Document Intelligence &amp; Validation Engine</div>
+          <div class="brand-title">NeuroOCR <span class="version-pill">V33</span></div>
+          <div class="brand-sub">Fail-Closed Document Intelligence &amp; Browser OCR Engine</div>
         </div>
       </div>
 
       <div class="topbar-controls">
-        <div class="status-chip" id="engineStatus" title="API & validator status">
+        <div class="status-chip" id="engineStatus">
           <span class="status-dot"></span>
           <span>Engine Ready</span>
         </div>
-        <button class="btn" id="btnLoadSampleNric" type="button" title="Test Malaysia NRIC & MRZ fail-closed validators">
-          Run Validator Test
-        </button>
+        <button class="btn" id="btnLoadSampleNric" type="button">Run Validator Test</button>
         <button class="btn" id="btnResetAll" type="button">Reset</button>
       </div>
     </header>
@@ -655,8 +552,8 @@
     <!-- Upload & Profile Selector -->
     <section class="upload-grid">
       <div class="glass-card">
-        <label class="dropzone" id="dropzone" for="fileInput">
-          <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" />
+        <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf" style="display:none;" />
+        <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="Upload document image or PDF">
           <div class="drop-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -665,8 +562,11 @@
             </svg>
           </div>
           <h2>Drop document image or PDF here</h2>
-          <p>Supports JPG, JPEG, PNG, WEBP, PDF &bull; Zero binary strings in JSON output</p>
-        </label>
+          <p>JPG, JPEG, PNG, WEBP, PDF &bull; Runs locally via Tesseract.js if no backend API is running</p>
+          <div class="upload-actions">
+            <button class="btn btn-primary" id="btnBrowseFile" type="button">Choose File</button>
+          </div>
+        </div>
         <div class="meta-strip" id="fileMetaStrip" aria-live="polite">
           <span class="meta-pill">No file loaded</span>
         </div>
@@ -698,15 +598,11 @@
         </div>
 
         <div>
-          <label class="field-label" for="apiEndpoint">Backend OCR Endpoint (Optional)</label>
-          <input
-            id="apiEndpoint"
-            class="field-input"
-            type="text"
-            value="/api/ocr"
-            placeholder="/api/ocr"
-            title="Calls POST with multipart/form-data. Falls back to local validation if unavailable."
-          />
+          <label class="field-label" for="ocrMode">OCR Engine Mode</label>
+          <select id="ocrMode" class="select-glass" style="width: 100%;">
+            <option value="browser">Local Browser OCR (Tesseract.js — Works Offline/Static)</option>
+            <option value="api">Backend API (/api/ocr — Fallback to Local if Unavailable)</option>
+          </select>
         </div>
 
         <button class="btn btn-primary" id="btnProcess" type="button" disabled>
@@ -720,7 +616,7 @@
       <div class="stage" id="st-upload"><span class="stage-dot"></span>1. Validate File</div>
       <div class="stage" id="st-prep"><span class="stage-dot"></span>2. Image Quality</div>
       <div class="stage" id="st-classify"><span class="stage-dot"></span>3. Classify Profile</div>
-      <div class="stage" id="st-ocr"><span class="stage-dot"></span>4. OCR Passes</div>
+      <div class="stage" id="st-ocr"><span class="stage-dot"></span>4. OCR Engine</div>
       <div class="stage" id="st-validate"><span class="stage-dot"></span>5. NRIC / MRZ Check</div>
       <div class="stage" id="st-result"><span class="stage-dot"></span>6. Structured Output</div>
     </section>
@@ -735,7 +631,7 @@
             <button class="btn" id="btnZoomOut" type="button" aria-label="Zoom out">-</button>
             <span class="meta-pill" id="zoomLabel">100%</span>
             <button class="btn" id="btnZoomIn" type="button" aria-label="Zoom in">+</button>
-            <button class="btn" id="btnRotate" type="button" aria-label="Rotate 90 degrees">Rotate</button>
+            <button class="btn" id="btnRotate" type="button">Rotate</button>
             <button class="btn" id="btnFit" type="button">Reset View</button>
           </div>
         </div>
@@ -743,13 +639,13 @@
         <div class="preview-stage" id="previewStage">
           <div class="preview-inner" id="previewInner">
             <div class="empty-state">
-              Upload an identity card, passport, CIDB, SSM, or business document to inspect quality metrics and extracted fields.
+              Click <strong>Choose File</strong> or drag an image/PDF here to inspect quality metrics and run OCR.
             </div>
           </div>
         </div>
 
-        <div class="quality-grid" aria-label="Image quality indicators">
-          <div class="q-metric"><span>Blur Score</span><strong id="qBlur">—</strong></div>
+        <div class="quality-grid">
+          <div class="q-metric"><span>Sharpness</span><strong id="qBlur">—</strong></div>
           <div class="q-metric"><span>Brightness</span><strong id="qBright">—</strong></div>
           <div class="q-metric"><span>Contrast</span><strong id="qContrast">—</strong></div>
           <div class="q-metric"><span>Resolution</span><strong id="qRes">—</strong></div>
@@ -776,13 +672,13 @@
           <button class="tab-btn active" data-tab="fields" type="button">Fields</button>
           <button class="tab-btn" data-tab="json" type="button">Strict JSON</button>
           <button class="tab-btn" data-tab="raw" type="button">Raw Text</button>
-          <button class="tab-btn" data-tab="validator" type="button">NRIC / MRZ Sandbox</button>
+          <button class="tab-btn" data-tab="validator" type="button">NRIC Sandbox</button>
         </div>
 
         <div class="tab-pane active" id="tab-fields">
           <div class="field-list" id="fieldList">
             <div class="empty-state">
-              No extracted data yet. Unsupported or unreadable fields return <code>null</code> or <code>REVIEW_REQUIRED</code> — never fabricated.
+              No extracted data yet. Unsupported or unreadable fields return <code>null</code> or <code>REVIEW_REQUIRED</code>.
             </div>
           </div>
         </div>
@@ -797,7 +693,7 @@
 
         <div class="tab-pane" id="tab-validator">
           <p class="brand-sub" style="margin-bottom: 10px;">
-            Test the preserved V32.2 Malaysia NRIC fail-closed parser &amp; constrained OCR confusion recovery directly:
+            Test the preserved V32.2 Malaysia NRIC fail-closed parser &amp; constrained OCR confusion recovery:
           </p>
           <label class="field-label" for="nricTestInput">Candidate NRIC Readings (comma-separated)</label>
           <div class="field-input-row" style="margin-bottom: 10px;">
@@ -822,11 +718,7 @@
       const NRIC_CHAR_MAP = {
         O: '0', Q: '0', D: '0',
         I: '1', L: '1', '|': '1', '!': '1',
-        Z: '2',
-        S: '5',
-        G: '6',
-        T: '7',
-        B: '8'
+        Z: '2', S: '5', G: '6', T: '7', B: '8'
       };
 
       function isValidYYMMDD(six) {
@@ -848,7 +740,6 @@
         if (!hyphenShape.test(cleaned) && !plainShape.test(cleaned)) {
           return { valid: false, value: null, repaired: false, reason: 'Invalid token shape' };
         }
-
         const compact = cleaned.replace(/-/g, '');
         let digits = '';
         let repaired = false;
@@ -862,5 +753,588 @@
             return { valid: false, value: null, repaired: false, reason: `Unsupported char: ${ch}` };
           }
         }
+        if (digits.length !== 12) return { valid: false, value: null, repaired, reason: 'Not 12 digits' };
+        if (!isValidYYMMDD(digits.slice(0, 6))) return { valid: false, value: null, repaired, reason: 'Invalid YYMMDD date' };
+        return {
+          valid: true,
+          value: `${digits.slice(0, 6)}-${digits.slice(6, 8)}-${digits.slice(8, 12)}`,
+          compact: digits,
+          repaired
+        };
+      }
 
-        if (digits.length !== 12) return { valid: false, value:
+      function resolveNricFailClosed(candidates) {
+        const validMap = new Map();
+        const rejected = [];
+        for (const raw of candidates) {
+          const res = normalizeNricToken(raw);
+          if (res.valid) {
+            const entry = validMap.get(res.value) || { value: res.value, count: 0, repaired: false };
+            entry.count += 1;
+            entry.repaired = entry.repaired || res.repaired;
+            validMap.set(res.value, entry);
+          } else {
+            rejected.push({ raw, reason: res.reason });
+          }
+        }
+        const unique = Array.from(validMap.values());
+        if (unique.length === 0) return { value: null, status: 'NOT_DETECTED', reason: 'No valid Malaysian NRIC found', rejected };
+        if (unique.length >= 2) {
+          return {
+            value: null,
+            status: 'REVIEW_REQUIRED',
+            reason: 'Conflicting valid NRIC readings',
+            candidates: unique.map(v => v.value),
+            rejected
+          };
+        }
+        const winner = unique[0];
+        return {
+          value: winner.value,
+          status: winner.count >= 2 && !winner.repaired ? 'VERIFIED' : 'HIGH_CONFIDENCE',
+          passes_agreeing: winner.count,
+          repaired_from_ocr_confusion: winner.repaired,
+          rejected
+        };
+      }
+
+      // ============================================================
+      // 2. DOCUMENT CLASSIFICATION & STRUCTURED EXTRACTION
+      // ============================================================
+      function classifyDocument(text, manualProfile) {
+        if (manualProfile && manualProfile !== 'auto') {
+          return { document_type: manualProfile, classification_confidence: 1.0 };
+        }
+        const upper = (text || '').toUpperCase();
+        if (upper.includes('MYPR') || (upper.includes('PEMASTAUTIN TETAP') && upper.includes('PNL'))) {
+          return { document_type: 'Malaysia MyPR', classification_confidence: 0.94 };
+        }
+        if (upper.includes('KAD PENGENALAN') || upper.includes('MYKAD') || upper.includes('WARGANEGARA')) {
+          return { document_type: 'Malaysia MyKad', classification_confidence: 0.95 };
+        }
+        if (upper.includes('LESEN MEMANDU') || upper.includes('DRIVING LICENCE')) {
+          return { document_type: 'Malaysia Driving Licence', classification_confidence: 0.92 };
+        }
+        if (upper.includes('P<MYS')) {
+          return { document_type: 'Malaysia Passport', classification_confidence: 0.96 };
+        }
+        if (/P<[A-Z]{3}/.test(upper)) {
+          return { document_type: 'International Passport / ICAO TD3', classification_confidence: 0.9 };
+        }
+        if (upper.includes('CIDB')) {
+          return { document_type: 'CIDB Certificate', classification_confidence: 0.88 };
+        }
+        if (upper.includes('SSM') || upper.includes('SURUHANJAYA SYARIKAT')) {
+          return { document_type: 'SSM Document', classification_confidence: 0.88 };
+        }
+        if (upper.includes('INVOICE') || upper.includes('TAX INVOICE') || upper.includes('RECEIPT')) {
+          return { document_type: 'Invoice / Receipt', classification_confidence: 0.82 };
+        }
+        return { document_type: 'General Document', classification_confidence: 0.5 };
+      }
+
+      function extractFieldsFromText(rawText, docType) {
+        const candidates = rawText.match(/\b[A-Z0-9|!]{6}[-\s]?[A-Z0-9|!]{2}[-\s]?[A-Z0-9|!]{4}\b/gi) || [];
+        const nricRes = resolveNricFailClosed(candidates);
+        const upper = rawText.toUpperCase();
+        const fields = {};
+
+        fields.identity_number = {
+          value: nricRes.value,
+          status: nricRes.status,
+          confidence: nricRes.status === 'VERIFIED' ? 0.96 : nricRes.status === 'HIGH_CONFIDENCE' ? 0.84 : 0,
+          source: 'tesseract_ocr + nric_validator',
+          reason: nricRes.reason || null
+        };
+
+        if (docType.includes('MyPR')) {
+          fields.country_of_origin = upper.includes('PNL')
+            ? { value: 'PNL', status: 'HIGH_CONFIDENCE', confidence: 0.9, source: 'tesseract_ocr' }
+            : { value: null, status: 'NOT_DETECTED', confidence: 0, source: 'tesseract_ocr' };
+        }
+
+        if (upper.includes('WARGANEGARA')) {
+          fields.citizenship = { value: 'WARGANEGARA', status: 'HIGH_CONFIDENCE', confidence: 0.88, source: 'tesseract_ocr' };
+        }
+        if (upper.includes('ISLAM')) {
+          fields.religion = { value: 'ISLAM', status: 'HIGH_CONFIDENCE', confidence: 0.88, source: 'tesseract_ocr' };
+        }
+        if (upper.includes('LELAKI')) {
+          fields.gender = { value: 'LELAKI', status: 'HIGH_CONFIDENCE', confidence: 0.9, source: 'tesseract_ocr' };
+        } else if (upper.includes('PEREMPUAN')) {
+          fields.gender = { value: 'PEREMPUAN', status: 'HIGH_CONFIDENCE', confidence: 0.9, source: 'tesseract_ocr' };
+        }
+
+        // MRZ line detection if present
+        const mrzMatches = rawText.match(/P<[A-Z0-9<]{38,}/gi);
+        if (mrzMatches && mrzMatches.length > 0) {
+          fields.mrz_line_1 = { value: mrzMatches[0].toUpperCase(), status: 'HIGH_CONFIDENCE', confidence: 0.85, source: 'tesseract_ocr' };
+        }
+
+        return { fields, nricRes };
+      }
+
+      // ============================================================
+      // 3. UI STATE & HELPERS
+      // ============================================================
+      const state = {
+        file: null,
+        objectUrl: null,
+        zoom: 1,
+        rotation: 0,
+        lastResult: null,
+        quality: null
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2800);
+      }
+
+      function setPipelineStage(activeIdx) {
+        const ids = ['st-upload', 'st-prep', 'st-classify', 'st-ocr', 'st-validate', 'st-result'];
+        ids.forEach((id, i) => {
+          const el = $(id);
+          el.classList.remove('active', 'done');
+          if (i < activeIdx) el.classList.add('done');
+          else if (i === activeIdx) el.classList.add('active');
+        });
+      }
+
+      function resetPipeline() {
+        ['st-upload', 'st-prep', 'st-classify', 'st-ocr', 'st-validate', 'st-result']
+          .forEach(id => $(id).classList.remove('active', 'done'));
+      }
+
+      function applyPreviewTransform() {
+        $('previewInner').style.transform = `scale(${state.zoom}) rotate(${state.rotation}deg)`;
+        $('zoomLabel').textContent = `${Math.round(state.zoom * 100)}%`;
+      }
+
+      function formatBytes(bytes) {
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+      }
+
+      // ============================================================
+      // 4. IMAGE QUALITY ANALYSIS
+      // ============================================================
+      function isImageFile(file) {
+        if (file.type && file.type.startsWith('image/')) return true;
+        return /\.(jpg|jpeg|png|webp)$/i.test(file.name);
+      }
+
+      function isAllowedFile(file) {
+        const allowedMime = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+        if (file.type && allowedMime.includes(file.type)) return true;
+        return /\.(jpg|jpeg|png|webp|pdf)$/i.test(file.name);
+      }
+
+      async function analyzeImageQuality(file) {
+        if (!isImageFile(file)) {
+          return { blur: null, brightness: null, contrast: null, resolution_quality: 'PDF', width: null, height: null };
+        }
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = Math.min(1, 512 / Math.max(img.width, img.height));
+            const w = Math.max(1, Math.round(img.width * scale));
+            const h = Math.max(1, Math.round(img.height * scale));
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
+            const data = ctx.getImageData(0, 0, w, h).data;
+
+            let sum = 0;
+            const gray = new Float32Array(w * h);
+            for (let i = 0, p = 0; i < data.length; i += 4, p++) {
+              const g = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              gray[p] = g;
+              sum += g;
+            }
+            const mean = sum / gray.length;
+            let varSum = 0;
+            for (let i = 0; i < gray.length; i++) varSum += (gray[i] - mean) ** 2;
+            const contrast = Math.sqrt(varSum / gray.length);
+
+            let lapSum = 0, lapSq = 0, count = 0;
+            for (let y = 1; y < h - 1; y++) {
+              for (let x = 1; x < w - 1; x++) {
+                const idx = y * w + x;
+                const lap = -4 * gray[idx] + gray[idx - 1] + gray[idx + 1] + gray[idx - w] + gray[idx + w];
+                lapSum += lap;
+                lapSq += lap * lap;
+                count++;
+              }
+            }
+            const lapMean = count ? lapSum / count : 0;
+            const blurVar = count ? (lapSq / count - lapMean * lapMean) : 0;
+
+            resolve({
+              width: img.width,
+              height: img.height,
+              blur: Number(Math.min(1, blurVar / 800).toFixed(2)),
+              brightness: Number((mean / 255).toFixed(2)),
+              contrast: Number(Math.min(1, contrast / 85).toFixed(2)),
+              resolution_quality: img.width >= 1000 ? 'GOOD' : img.width >= 600 ? 'MODERATE' : 'LOW'
+            });
+          };
+          img.onerror = () => resolve({ blur: 0, brightness: 0, contrast: 0, resolution_quality: 'ERROR' });
+          img.src = state.objectUrl;
+        });
+      }
+
+      // ============================================================
+      // 5. FILE UPLOAD HANDLER
+      // ============================================================
+      async function handleFile(file) {
+        if (!file) return;
+        if (!isAllowedFile(file)) {
+          showToast('Unsupported format. Please upload JPG, PNG, WEBP, or PDF.');
+          return;
+        }
+        if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+        state.file = file;
+        state.objectUrl = URL.createObjectURL(file);
+        state.zoom = 1;
+        state.rotation = 0;
+        applyPreviewTransform();
+
+        setPipelineStage(0);
+        $('btnProcess').disabled = false;
+
+        const preview = $('previewInner');
+        if (/\.pdf$/i.test(file.name) || file.type === 'application/pdf') {
+          preview.innerHTML = `<div class="empty-state"><strong>PDF Loaded:</strong> ${file.name}<br/>Switch to Backend API mode to extract PDF pages server-side.</div>`;
+        } else {
+          preview.innerHTML = `<img src="${state.objectUrl}" alt="Uploaded document preview" />`;
+        }
+
+        setPipelineStage(1);
+        const q = await analyzeImageQuality(file);
+        state.quality = q;
+
+        $('qBlur').textContent = q.blur !== null ? q.blur : 'PDF';
+        $('qBright').textContent = q.brightness !== null ? q.brightness : 'PDF';
+        $('qContrast').textContent = q.contrast !== null ? q.contrast : 'PDF';
+        $('qRes').textContent = q.width ? `${q.width}×${q.height}` : q.resolution_quality;
+
+        $('fileMetaStrip').innerHTML = [
+          `<span class="meta-pill">${file.name}</span>`,
+          `<span class="meta-pill">${formatBytes(file.size)}</span>`,
+          q.width ? `<span class="meta-pill">${q.width}×${q.height}</span>` : ''
+        ].join('');
+
+        showToast(`Loaded ${file.name} — ready to process`);
+      }
+
+      // ============================================================
+      // 6. OCR PROCESSING (LOCAL TESSERACT.JS + OPTIONAL API)
+      // ============================================================
+      async function processDocument() {
+        if (!state.file) {
+          showToast('Please upload a file first.');
+          return;
+        }
+        const t0 = performance.now();
+        const mode = $('ocrMode').value;
+        const manualProfile = $('profileSelect').value;
+
+        $('btnProcess').disabled = true;
+        $('engineStatus').querySelector('span:last-child').textContent = 'Processing...';
+        setPipelineStage(2);
+
+        try {
+          if (mode === 'api') {
+            setPipelineStage(3);
+            const fd = new FormData();
+            fd.append('file', state.file);
+            fd.append('profile', manualProfile);
+            const res = await fetch('/api/ocr', { method: 'POST', body: fd });
+            if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+            const apiData = await res.json();
+            setPipelineStage(6);
+            renderResult(apiData);
+            return;
+          }
+        } catch (apiErr) {
+          showToast('Backend /api/ocr unavailable — falling back to local browser OCR.');
+        }
+
+        // Local browser OCR via Tesseract.js
+        if (!isImageFile(state.file)) {
+          renderResult({
+            success: false,
+            document_type: 'PDF Document',
+            classification_confidence: 0,
+            processing_time_ms: Math.round(performance.now() - t0),
+            fields: {},
+            full_transcription: '',
+            validation: { passed: false, warnings: ['Local browser OCR supports images (JPG, PNG, WEBP). Use a backend API for PDFs.'], errors: [] },
+            confidence: { overall: 0, critical_fields: 0 },
+            review_required: true
+          });
+          $('btnProcess').disabled = false;
+          $('engineStatus').querySelector('span:last-child').textContent = 'Engine Ready';
+          return;
+        }
+
+        try {
+          setPipelineStage(3);
+          const ocrResult = await Tesseract.recognize(state.objectUrl, 'eng+msa', {
+            logger: (m) => {
+              if (m.status === 'recognizing text') {
+                $('resultSubtitle').textContent = `Reading text: ${Math.round(m.progress * 100)}%`;
+              }
+            }
+          });
+
+          setPipelineStage(4);
+          const rawText = (ocrResult?.data?.text || '').trim();
+          const meanConf = (ocrResult?.data?.confidence || 0) / 100;
+          const classification = classifyDocument(rawText, manualProfile);
+          const { fields, nricRes } = extractFieldsFromText(rawText, classification.document_type);
+
+          const reviewRequired = nricRes.status === 'REVIEW_REQUIRED' || nricRes.status === 'NOT_DETECTED';
+          const result = {
+            success: true,
+            request_id: `local-${Date.now()}`,
+            document_type: classification.document_type,
+            classification_confidence: classification.classification_confidence,
+            processing_time_ms: Math.round(performance.now() - t0),
+            fields,
+            tables: [],
+            full_transcription: rawText,
+            validation: {
+              passed: !reviewRequired,
+              warnings: reviewRequired ? [nricRes.reason || 'Identity number could not be verified safely.'] : [],
+              errors: []
+            },
+            confidence: {
+              overall: Number(meanConf.toFixed(3)),
+              critical_fields: fields.identity_number.confidence
+            },
+            review_required: reviewRequired,
+            review_fields: reviewRequired ? ['identity_number'] : []
+          };
+
+          setPipelineStage(6);
+          renderResult(result);
+          showToast('OCR complete');
+        } catch (err) {
+          showToast(`OCR failed: ${err.message}`);
+          renderResult({
+            success: false,
+            document_type: 'Error',
+            classification_confidence: 0,
+            processing_time_ms: Math.round(performance.now() - t0),
+            fields: {},
+            full_transcription: '',
+            validation: { passed: false, warnings: [], errors: [err.message] },
+            confidence: { overall: 0, critical_fields: 0 },
+            review_required: true
+          });
+        } finally {
+          $('btnProcess').disabled = false;
+          $('engineStatus').querySelector('span:last-child').textContent = 'Engine Ready';
+        }
+      }
+
+      // ============================================================
+      // 7. RENDER RESULTS
+      // ============================================================
+      function renderResult(data) {
+        state.lastResult = data;
+        $('resultTitle').textContent = data.document_type || 'Structured Extraction';
+        $('resultSubtitle').textContent = `Confidence: ${data.confidence?.overall ?? 0} • ${data.processing_time_ms ?? 0} ms`;
+
+        const banner = $('reviewBanner');
+        if (data.review_required) {
+          banner.classList.add('visible');
+          const msg = data.validation?.errors?.[0] || data.validation?.warnings?.[0] || 'One or more critical fields require human review.';
+          banner.innerHTML = `<strong>REVIEW REQUIRED:</strong> ${msg}`;
+        } else {
+          banner.classList.remove('visible');
+          banner.innerHTML = '';
+        }
+
+        const list = $('fieldList');
+        const entries = Object.entries(data.fields || {});
+        if (!entries.length) {
+          list.innerHTML = '<div class="empty-state">No structured fields extracted. Check the Raw Text tab.</div>';
+        } else {
+          list.innerHTML = entries.map(([key, info]) => {
+            const val = info && typeof info === 'object' ? (info.value ?? '') : (info ?? '');
+            const status = info && typeof info === 'object' ? (info.status || 'NOT_DETECTED') : 'HIGH_CONFIDENCE';
+            const conf = info && typeof info === 'object' && typeof info.confidence === 'number'
+              ? `${(info.confidence * 100).toFixed(1)}%` : '—';
+            const badgeClass =
+              status === 'VERIFIED' ? 'badge-verified' :
+              status === 'HIGH_CONFIDENCE' ? 'badge-high' :
+              status === 'REVIEW_REQUIRED' || status === 'CONFLICT' ? 'badge-review' : 'badge-null';
+            const cardClass = status === 'REVIEW_REQUIRED' || status === 'CONFLICT' ? 'field-card review-required' : 'field-card';
+            return `
+              <div class="${cardClass}">
+                <div class="field-top">
+                  <span class="field-name">${key.replace(/_/g, ' ')}</span>
+                  <span class="badge ${badgeClass}">${status}</span>
+                </div>
+                <div class="field-input-row">
+                  <input class="field-input" data-field="${key}" value="${String(val).replace(/"/g, '&quot;')}" placeholder="null" />
+                  <button class="btn" type="button" data-copy-field="${key}">Copy</button>
+                </div>
+                <div class="field-meta">
+                  <span>Confidence: ${conf}</span>
+                  <span>Source: ${info?.source || 'ocr'}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          list.querySelectorAll('[data-copy-field]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const key = btn.getAttribute('data-copy-field');
+              const input = list.querySelector(`[data-field="${key}"]`);
+              navigator.clipboard.writeText(input?.value || '');
+              showToast(`Copied ${key}`);
+            });
+          });
+        }
+
+        $('jsonOutput').textContent = JSON.stringify(data, null, 2);
+        $('rawOutput').textContent = data.full_transcription || 'No raw transcription text returned.';
+
+        $('btnCopyJson').disabled = false;
+        $('btnDownloadJson').disabled = false;
+        $('btnDownloadCsv').disabled = false;
+      }
+
+      function downloadFile(filename, content, type) {
+        const blob = new Blob([content], { type });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // ============================================================
+      // 8. EVENT WIRING
+      // ============================================================
+      const fileInput = $('fileInput');
+      const dropzone = $('dropzone');
+
+      $('btnBrowseFile').addEventListener('click', (e) => {
+        e.stopPropagation();
+        fileInput.click();
+      });
+
+      dropzone.addEventListener('click', () => fileInput.click());
+      dropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+      dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          handleFile(e.target.files[0]);
+        }
+      });
+
+      $('btnProcess').addEventListener('click', processDocument);
+      $('btnZoomIn').addEventListener('click', () => { state.zoom = Math.min(3, +(state.zoom + 0.2).toFixed(2)); applyPreviewTransform(); });
+      $('btnZoomOut').addEventListener('click', () => { state.zoom = Math.max(0.4, +(state.zoom - 0.2).toFixed(2)); applyPreviewTransform(); });
+      $('btnRotate').addEventListener('click', () => { state.rotation = (state.rotation + 90) % 360; applyPreviewTransform(); });
+      $('btnFit').addEventListener('click', () => { state.zoom = 1; state.rotation = 0; applyPreviewTransform(); });
+
+      $('btnCopyJson').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        navigator.clipboard.writeText(JSON.stringify(state.lastResult, null, 2));
+        showToast('Strict JSON copied');
+      });
+
+      $('btnDownloadJson').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        downloadFile('neuroocr-result.json', JSON.stringify(state.lastResult, null, 2), 'application/json');
+      });
+
+      $('btnDownloadCsv').addEventListener('click', () => {
+        if (!state.lastResult) return;
+        const rows = [['field', 'value', 'status', 'confidence']];
+        for (const [k, v] of Object.entries(state.lastResult.fields || {})) {
+          const val = v && typeof v === 'object' ? (v.value ?? '') : (v ?? '');
+          const st = v && typeof v === 'object' ? (v.status ?? '') : '';
+          const cf = v && typeof v === 'object' ? (v.confidence ?? '') : '';
+          rows.push([k, `"${String(val).replace(/"/g, '""')}"`, st, cf]);
+        }
+        downloadFile('neuroocr-result.csv', rows.map(r => r.join(',')).join('\n'), 'text/csv');
+      });
+
+      $('btnResetAll').addEventListener('click', () => {
+        if (state.objectUrl) URL.revokeObjectURL(state.objectUrl);
+        state.file = null;
+        state.objectUrl = null;
+        state.lastResult = null;
+        state.zoom = 1;
+        state.rotation = 0;
+        applyPreviewTransform();
+        resetPipeline();
+        fileInput.value = '';
+        $('btnProcess').disabled = true;
+        $('btnCopyJson').disabled = true;
+        $('btnDownloadJson').disabled = true;
+        $('btnDownloadCsv').disabled = true;
+        $('fileMetaStrip').innerHTML = '<span class="meta-pill">No file loaded</span>';
+        $('previewInner').innerHTML = '<div class="empty-state">Click <strong>Choose File</strong> or drag an image/PDF here to inspect quality metrics and run OCR.</div>';
+        $('fieldList').innerHTML = '<div class="empty-state">No extracted data yet. Unsupported or unreadable fields return <code>null</code> or <code>REVIEW_REQUIRED</code>.</div>';
+        $('jsonOutput').textContent = '{}';
+        $('rawOutput').textContent = 'No OCR transcription available.';
+        $('reviewBanner').classList.remove('visible');
+        $('resultTitle').textContent = 'Structured Extraction';
+        $('resultSubtitle').textContent = 'Waiting for document input';
+        ['qBlur', 'qBright', 'qContrast', 'qRes'].forEach(id => $(id).textContent = '—');
+        showToast('Workspace reset');
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          $(`tab-${btn.dataset.tab}`).classList.add('active');
+        });
+      });
+
+      $('btnLoadSampleNric').addEventListener('click', () => {
+        document.querySelector('[data-tab="validator"]').click();
+        $('btnRunNricTest').click();
+      });
+
+      $('btnRunNricTest').addEventListener('click', () => {
+        const candidates = $('nricTestInput').value.split(',').map(s => s.trim()).filter(Boolean);
+        $('nricTestOutput').textContent = JSON.stringify(resolveNricFailClosed(candidates), null, 2);
+      });
+    })();
+  </script>
+</body>
+</html>
